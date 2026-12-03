@@ -3,7 +3,9 @@
 This guide describes annotation-aware execution through the FiftyOne
 augmentation workflow. Geometry is delegated to Albumentations target handling; the
 plugin only converts FiftyOne labels into target data and reconstructs FiftyOne
-labels from the transformed targets.
+labels from the transformed targets. Boxes and keypoints reach Albumentations as
+`float32` arrays of shape `(N, 4)` and `(N, 2)`, which AlbumentationsX 2.7 and
+later require; their per-item index label fields stay plain lists.
 
 ## Supported Labels
 
