@@ -77,6 +77,36 @@ def test_detection_instance_mask_round_trips_through_full_image_mask_target() ->
 
 
 @pytest.mark.unit
+def test_target_data_holds_boxes_and_keypoints_as_float32_arrays() -> None:
+    source_payload: dict[str, object] = {
+        "fields": {
+            "detections": {
+                "type": "detections",
+                "detections": [
+                    {"label": "left", "bounding_box": [0.1, 0.25, 0.2, 0.5]},
+                    {"label": "right", "bounding_box": [0.6, 0.0, 0.3, 0.25]},
+                ],
+            },
+            "keypoints": {
+                "type": "keypoints",
+                "keypoints": [{"label": "pose", "points": [[0.2, 0.25], [0.5, 0.5]]}],
+            },
+        }
+    }
+
+    target_data = target_data_from_annotation_payload(source_payload, image_shape=(8, 10, 3))
+    bboxes = cast(np.ndarray, target_data.values["bboxes"])
+    keypoints = cast(np.ndarray, target_data.values["keypoints"])
+
+    assert bboxes.dtype == np.float32
+    np.testing.assert_allclose(bboxes, [[1.0, 2.0, 3.0, 6.0], [6.0, 0.0, 9.0, 2.0]])
+    assert target_data.values["bbox_indices"] == [0, 1]
+    assert keypoints.dtype == np.float32
+    np.testing.assert_allclose(keypoints, [[2.0, 2.0], [5.0, 4.0]])
+    assert target_data.values["keypoint_indices"] == [0, 1]
+
+
+@pytest.mark.unit
 def test_detection_mask_path_is_serialized_as_instance_mask(tmp_path) -> None:
     mask_path = write_mask_image(_detection_instance_mask(), tmp_path, "masks/detection.png")
     sample = fo.Sample(

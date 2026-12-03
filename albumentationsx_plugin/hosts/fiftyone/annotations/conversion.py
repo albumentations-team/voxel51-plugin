@@ -156,13 +156,14 @@ def target_data_from_annotation_payload(
                 mask_refs.append(_AnnotationRef(field_name=field_name, label_index=0))
 
     values: dict[str, object] = {}
+    # AlbumentationsX 2.7+ accepts only (N, K) arrays for coordinate targets.
     if bboxes:
-        values["bboxes"] = bboxes
+        values["bboxes"] = np.asarray(bboxes, dtype=np.float32)
         values["bbox_indices"] = bbox_indices
     if heatmaps:
         values[_HEATMAPS_TARGET_FIELD] = np.stack(heatmaps, axis=0)
     if keypoints:
-        values["keypoints"] = keypoints
+        values["keypoints"] = np.asarray(keypoints, dtype=np.float32)
         values["keypoint_indices"] = keypoint_indices
     if masks:
         values["masks"] = np.stack(masks, axis=0)
